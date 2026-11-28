@@ -1,4 +1,42 @@
 (function () {
+  const vehicleRegistry = {
+    "UTM-0001": {
+      stickerId: "UTM-0001",
+      plate: "JG 1234 J",
+      owner: "Ali",
+      matricOrStaff: "A25CS001",
+      contact: "012-345 6789",
+      vehicle: "Registered UTM Vehicle"
+    },
+    "UTM-8842": {
+      stickerId: "UTM-2026-8842",
+      plate: "JXX 4921",
+      owner: "Ahmad Daniel Bin Roslan",
+      matricOrStaff: "A25CS0000 (Student)",
+      contact: "012-345 6789",
+      vehicle: "Perodua Myvi (White)"
+    }
+  };
+
+  function getActiveStickerKey() {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get("sticker");
+    if (!raw) return "UTM-8842";
+    return raw.replace(/^#/, "").trim().toUpperCase() || "UTM-8842";
+  }
+
+  const activeStickerKey = getActiveStickerKey();
+  const activeDriver = vehicleRegistry[activeStickerKey] || {
+    stickerId: activeStickerKey,
+    plate: "Not on file",
+    owner: "Registered UTM Driver",
+    matricOrStaff: "Verified UTM Member",
+    contact: "Hidden",
+    vehicle: "Registered UTM Vehicle"
+  };
+
+  let nextTicketNumber = 1025;
+
   const initialTickets = [
     {
       id: "#PT-1024",
@@ -85,9 +123,12 @@
   const uploadDropzone = document.getElementById("upload-dropzone");
   const uploadPreview = document.getElementById("upload-preview");
   const removePhotoBtn = document.getElementById("remove-photo-btn");
+  const confirmHeadingEl = document.getElementById("confirm-heading");
+  const confirmTicketIdEl = document.getElementById("confirm-ticket-id");
   const confirmReasonEl = document.getElementById("confirm-reason");
   const confirmLocationEl = document.getElementById("confirm-location");
   const submitAnotherBtn = document.getElementById("submit-another-btn");
+  const vehicleStickerIdEl = document.getElementById("vehicle-sticker-id");
 
   // Elements: Security View (2A & 2B)
   const screen2A = document.getElementById("screen-2a");
@@ -188,6 +229,27 @@
     const spotText = locationSpotInput.value.trim() || "Near Block K13";
     const combinedLocation = zoneText + " — " + spotText;
 
+    const ticketId = activeStickerKey === "UTM-8842" && nextTicketNumber === 1025
+      ? "#PT-1024"
+      : "#PT-" + nextTicketNumber++;
+
+    if (ticketId !== "#PT-1024") {
+      initialTickets.unshift({
+        id: ticketId,
+        time: "20:35",
+        reportedAt: "28 Nov 2026, 20:35",
+        shortLocation: zoneText + " (" + spotText + ")",
+        fullLocation: combinedLocation,
+        reason: reasonText,
+        status: "Pending",
+        driver: activeDriver,
+        actionTaken: "",
+        remarks: ""
+      });
+    }
+
+    confirmHeadingEl.textContent = "Report Submitted (Ticket " + ticketId + ")";
+    confirmTicketIdEl.textContent = ticketId;
     confirmReasonEl.textContent = reasonText;
     confirmLocationEl.textContent = combinedLocation;
 
@@ -377,6 +439,9 @@
   });
 
   // Initial render
+  if (vehicleStickerIdEl) {
+    vehicleStickerIdEl.textContent = "#" + activeStickerKey;
+  }
   syncOtherReasonVisibility();
   renderDashboard();
 })();

@@ -45,7 +45,7 @@
         <div class="surface-box verification-box">
           <div class="verification-row">
             <p class="verification-status">
-              <strong>Vehicle Status:</strong> Registered UTM Vehicle (Sticker ID: #UTM-8842)
+              <strong>Vehicle Status:</strong> Registered UTM Vehicle (Sticker ID: <span id="vehicle-sticker-id">#UTM-8842</span>)
             </p>
             <span class="status-tag status-tag--verified">Verified</span>
           </div>
@@ -147,7 +147,7 @@
       <!-- Screen 1B: Report Confirmation Page -->
       <section id="screen-1b" aria-label="Report Confirmation" hidden>
         <div class="surface-box confirmation-box">
-          <h2 class="confirmation-title">Report Submitted (Ticket #PT-1024)</h2>
+          <h2 id="confirm-heading" class="confirmation-title">Report Submitted (Ticket #PT-1024)</h2>
           <p class="confirmation-desc">
             Your report and photo evidence have been sent to UTM Security and Management. An anonymous move-vehicle alert has been sent to the registered owner.
           </p>
@@ -164,7 +164,7 @@
             <tbody>
               <tr>
                 <td>Ticket ID</td>
-                <td>#PT-1024</td>
+                <td id="confirm-ticket-id">#PT-1024</td>
               </tr>
               <tr>
                 <td>Current Status</td>
