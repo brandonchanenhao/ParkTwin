@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ParkTwin — Campus Parking Incident System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Prototype Mode Switcher -->
+  <nav class="demo-bar" aria-label="Demo View Switcher">
+    <div class="demo-bar-inner">
+      <span class="demo-bar-label">Demo View Switcher:</span>
+      <div class="demo-bar-actions" role="tablist" aria-label="Interface Views">
+        <button
+          type="button"
+          id="switch-resident"
+          class="demo-switch-btn is-active"
+          role="tab"
+          aria-selected="true"
+          data-view="resident"
+        >Resident Report View</button>
+        <span class="demo-sep" aria-hidden="true">|</span>
+        <button
+          type="button"
+          id="switch-security"
+          class="demo-switch-btn"
+          role="tab"
+          aria-selected="false"
+          data-view="security"
+        >Security &amp; Management Portal</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- VIEW 1: RESIDENT / DRIVER REPORTING INTERFACE -->
+  <main id="view-resident" class="app-view">
+    <div class="container container--narrow">
+      <header class="page-header">
+        <h1>ParkTwin — Campus Parking Report</h1>
+      </header>
+
+      <!-- Screen 1A: Incident Report Form -->
+      <section id="screen-1a" aria-label="Incident Report Form">
+        <div class="surface-box verification-box">
+          <div class="verification-row">
+            <p class="verification-status">
+              <strong>Vehicle Status:</strong> Registered UTM Vehicle (Sticker ID: #UTM-8842)
+            </p>
+            <span class="status-tag status-tag--verified">Verified</span>
+          </div>
+          <p class="muted-text privacy-notice">
+            <strong>Privacy Notice:</strong> Vehicle owner details, plate number, and contact information are hidden.
+          </p>
+        </div>
+
+        <form id="report-form" class="report-form" novalidate>
+          <!-- Input 1: Reason for Report -->
+          <fieldset class="form-section">
+            <legend class="field-label">Reason for Report</legend>
+            <div class="radio-group" role="radiogroup" aria-label="Reason for Report">
+              <label class="radio-option">
+                <input type="radio" name="reason" value="Blocking my vehicle">
+                <span>Blocking my vehicle</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="reason" value="Double parking">
+                <span>Double parking</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="reason" value="Occupying two parking bays">
+                <span>Occupying two parking bays</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="reason" value="Blocking narrow road / lane" checked>
+                <span>Blocking narrow road / lane</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="reason" value="Other" id="reason-other-radio">
+                <span>Other</span>
+              </label>
+            </div>
+            <div id="other-reason-wrap" class="other-reason-wrap" hidden>
+              <label for="other-reason-input" class="sr-only">Specify violation reason</label>
+              <input
+                type="text"
+                id="other-reason-input"
+                class="text-input"
+                placeholder="Specify violation reason"
+              >
+            </div>
+          </fieldset>
+
+          <!-- Input 2: Location -->
+          <div class="form-section">
+            <div class="form-field">
+              <label for="location-zone" class="field-label">Location Zone</label>
+              <select id="location-zone" class="select-input">
+                <option value="Kolej Tun Razak (KTR)">Kolej Tun Razak (KTR)</option>
+                <option value="Arked Meranti">Arked Meranti</option>
+                <option value="Kolej Dato Onn Jaafar (KDOJ)">Kolej Dato Onn Jaafar (KDOJ)</option>
+                <option value="Faculty of Computing (N28)">Faculty of Computing (N28)</option>
+                <option value="Other Campus Area">Other Campus Area</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="location-spot" class="field-label">Specific Spot or Block</label>
+              <input
+                type="text"
+                id="location-spot"
+                class="text-input"
+                placeholder="e.g., Near Block K13"
+              >
+            </div>
+          </div>
+
+          <!-- Input 3: Evidence Photo -->
+          <div class="form-section">
+            <span class="field-label">Photo Evidence</span>
+            <button
+              type="button"
+              id="upload-dropzone"
+              class="upload-dropzone"
+              aria-label="Tap to attach or take a photo"
+            >
+              <span>Tap to attach or take a photo</span>
+            </button>
+
+            <div id="upload-preview" class="upload-preview" hidden>
+              <div class="upload-preview-thumb" aria-hidden="true">IMAGE</div>
+              <div class="upload-preview-meta">
+                <span class="upload-filename">evidence_photo_01.jpg</span>
+                <button type="button" id="remove-photo-btn" class="text-link-btn">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Action Button -->
+          <div class="form-actions">
+            <button type="submit" id="submit-report-btn" class="btn btn--primary btn--full">
+              Submit Report
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Screen 1B: Report Confirmation Page -->
+      <section id="screen-1b" aria-label="Report Confirmation" hidden>
+        <div class="surface-box confirmation-box">
+          <h2 class="confirmation-title">Report Submitted (Ticket #PT-1024)</h2>
+          <p class="confirmation-desc">
+            Your report and photo evidence have been sent to UTM Security and Management. An anonymous move-vehicle alert has been sent to the registered owner.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ticket ID</td>
+                <td>#PT-1024</td>
+              </tr>
+              <tr>
+                <td>Current Status</td>
+                <td><span class="status-tag">Pending</span></td>
+              </tr>
+              <tr>
+                <td>Reason</td>
+                <td id="confirm-reason">Blocking narrow road / lane</td>
+              </tr>
+              <tr>
+                <td>Location</td>
+                <td id="confirm-location">Kolej Tun Razak (KTR) — Near Block K13</td>
+              </tr>
+              <tr>
+                <td>Time Submitted</td>
+                <td id="confirm-time">28 Nov 2026, 20:32</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="confirmation-footer">
+          <button type="button" id="submit-another-btn" class="text-link-btn">
+            Submit another report
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- VIEW 2: SECURITY & MANAGEMENT PORTAL -->
+  <main id="view-security" class="app-view" hidden>
+    <div class="container container--wide">
+      <header class="page-header">
+        <h1>ParkTwin — Security &amp; Management Portal</h1>
+      </header>
+
+      <!-- Screen 2A: Report Dashboard -->
+      <section id="screen-2a" aria-label="Report Dashboard">
+        <!-- Summary Metrics -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">Pending Reports:</span>
+            <span id="metric-pending" class="metric-value">4</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Resolved Today:</span>
+            <span id="metric-resolved" class="metric-value">8</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Total Tickets:</span>
+            <span id="metric-total" class="metric-value">12</span>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs" role="tablist" aria-label="Ticket Status Filter">
+          <button
+            type="button"
+            id="tab-all"
+            class="filter-tab is-active"
+            role="tab"
+            aria-selected="true"
+            data-filter="All"
+          >All Tickets (12)</button>
+          <button
+            type="button"
+            id="tab-pending"
+            class="filter-tab"
+            role="tab"
+            aria-selected="false"
+            data-filter="Pending"
+          >Pending (4)</button>
+          <button
+            type="button"
+            id="tab-resolved"
+            class="filter-tab"
+            role="tab"
+            aria-selected="false"
+            data-filter="Resolved"
+          >Resolved (8)</button>
+        </div>
+
+        <!-- Desktop Data Table -->
+        <div class="table-wrap desktop-only">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Ticket ID</th>
+                <th scope="col">Time</th>
+                <th scope="col">Location</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ticket-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Stacked Cards -->
+        <div id="ticket-card-list" class="card-list mobile-only"></div>
+      </section>
+
+      <!-- Screen 2B: Ticket Inspection & Action View -->
+      <section id="screen-2b" aria-label="Ticket Inspection and Action" hidden>
+        <div class="inspection-topbar">
+          <button type="button" id="back-to-list-btn" class="text-link-btn">
+            &lt; Back to Ticket List
+          </button>
+        </div>
+
+        <div class="inspection-title-row">
+          <h2 id="inspect-ticket-title">Ticket #PT-1024</h2>
+          <span id="inspect-status-badge" class="status-tag">Pending</span>
+        </div>
+
+        <div class="inspection-grid">
+          <!-- Left Card: Registered Driver Information -->
+          <div class="card">
+            <h3 class="card-heading">Registered Driver Information</h3>
+            <dl class="detail-list">
+              <div class="detail-row">
+                <dt>Sticker ID:</dt>
+                <dd id="inspect-sticker">UTM-2026-8842</dd>
+              </div>
+              <div class="detail-row">
+                <dt>License Plate:</dt>
+                <dd id="inspect-plate">JXX 4921</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Owner Name:</dt>
+                <dd id="inspect-owner">Ahmad Daniel Bin Roslan</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Matric / Staff ID:</dt>
+                <dd id="inspect-id">A25CS0000 (Student)</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Contact Number:</dt>
+                <dd id="inspect-contact">012-345 6789</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Vehicle:</dt>
+                <dd id="inspect-vehicle">Perodua Myvi (White)</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Right Card: Incident Report Details -->
+          <div class="card">
+            <h3 class="card-heading">Incident Report Details</h3>
+            <dl class="detail-list">
+              <div class="detail-row">
+                <dt>Violation:</dt>
+                <dd id="inspect-violation">Blocking narrow road / lane</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Location:</dt>
+                <dd id="inspect-location">Kolej Tun Razak (KTR) — Near Block K13</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Reported At:</dt>
+                <dd id="inspect-reported-at">28 Nov 2026, 20:32</dd>
+              </div>
+            </dl>
+            <div class="evidence-block">
+              <span class="detail-label">Photo Evidence:</span>
+              <button type="button" id="enlarge-photo-btn" class="evidence-frame">
+                [Vehicle Photo Evidence — Click to Enlarge]
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Card: Management Decision & Status Control -->
+        <div class="card decision-card">
+          <h3 class="card-heading">Action Taken &amp; Ticket Status</h3>
+          <div class="decision-fields">
+            <div class="form-field">
+              <label for="action-taken-select" class="field-label">Action Taken</label>
+              <select id="action-taken-select" class="select-input">
+                <option value="">Select action taken...</option>
+                <option value="Automated Alert Sent">Automated Alert Sent</option>
+                <option value="Phone Warning Issued">Phone Warning Issued</option>
+                <option value="Security Patrol Dispatched">Security Patrol Dispatched</option>
+                <option value="Wheel Clamped">Wheel Clamped</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="remarks-input" class="field-label">Remarks</label>
+              <input
+                type="text"
+                id="remarks-input"
+                class="text-input"
+                placeholder="Enter optional enforcement remarks"
+              >
+            </div>
+          </div>
+          <div class="decision-actions">
+            <button type="button" id="set-pending-btn" class="btn btn--secondary">
+              Set as Pending
+            </button>
+            <button type="button" id="mark-resolved-btn" class="btn btn--primary">
+              Mark as Resolved
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Plain Photo Evidence Modal -->
+  <dialog id="photo-modal" class="photo-modal" aria-labelledby="photo-modal-title">
+    <div class="photo-modal-content">
+      <div class="photo-modal-header">
+        <h3 id="photo-modal-title">Photo Evidence Preview</h3>
+        <button type="button" id="close-modal-btn" class="text-link-btn">Close</button>
+      </div>
+      <div class="photo-modal-frame">
+        [Vehicle Photo Evidence — Full Frame Placeholder]
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
